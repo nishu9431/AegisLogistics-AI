@@ -8,6 +8,7 @@
 | Data | Kind | Rows | Period | Where |
 |---|---|---|---|---|
 | Weather | Public, Open-Meteo, CC BY 4.0 | 12,056 | 2023-2025, daily | `data/weather/weather_daily.csv`, `weather_daily` |
+| Weather forecasts as issued | Public, Open-Meteo, CC BY 4.0 | 56,595 | 2024-2025, 1-7 days old | `data/weather/weather_forecasts.csv.gz` |
 | M5 sales, 70 store-department series | Public, Walmart | 135,870 | 29 Jan 2011 - 22 May 2016 | `data/processed/m5_store_dept_daily.parquet` |
 | Stock records, 8 sites and 2 depots | Synthetic | 65,760 | 2023-2025 | `stock_daily` |
 | Road status, 38 one-way routes | Synthetic | 41,648 | 2023-2025 | `route_status_daily` |

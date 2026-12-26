@@ -1,7 +1,7 @@
 # Phase 3: Database Design
 
-PostgreSQL 17 with PostGIS 3.5, in Docker. 23 main tables, 2 simulator tables, 2 views.
-The schema is in `db/init/01_schema.sql` and its tests are in `db/tests/test_schema.sql`.
+PostgreSQL 17 with PostGIS 3.5, in Docker. 24 main tables, 2 simulator tables, 2 views.
+The schema is in `db/init/` (`02_weather_forecast.sql` was added in Phase 8) and its tests are in `db/tests/test_schema.sql`.
 
 ## 1. Main relationships
 
@@ -35,6 +35,7 @@ erDiagram
 | Users and origin | `app_user`, `data_source` | Login, roles, public or synthetic label |
 | Network | `location`, `category`, `vehicle_type`, `vehicle_fleet`, `route`, `stock_policy` | Sites, supplies, vehicles, roads, planning settings |
 | History | `weather_daily`, `route_status_daily`, `stock_daily` | Training data |
+| Weather forecasts | `weather_forecast` | Forecast used for the latest plan, with the day it was issued |
 | Predictions | `model_version`, `forecast_daily`, `forecast_total`, `stockout_risk`, `route_risk` | Model outputs, linked to the model that made them |
 | Decisions | `plan`, `plan_trip`, `plan_trip_leg`, `plan_delivery`, `plan_unmet`, `shipment`, `recommendation` | Plans, deliveries and explanations |
 | Simulator | `sim.true_demand`, `sim.policy_run` | Hidden truth and policy test results |

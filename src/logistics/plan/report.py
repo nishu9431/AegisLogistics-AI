@@ -1,8 +1,10 @@
 """Judge the claims, store the simulation runs in the database and draw the charts.
 
 Run: uv run python -m logistics.plan.report
+     uv run python -m logistics.plan.report weather   (Phase 8: do weather forecasts help?)
 """
 import json
+import sys
 from datetime import date, timedelta
 
 import matplotlib.pyplot as plt
@@ -14,7 +16,7 @@ from scipy import stats
 from logistics import style
 from logistics.config import MODELS
 from logistics.db import connect
-from logistics.plan.experiment import RESULT, SCORE, STAGES
+from logistics.plan.experiment import RESULT, SCORE, STAGES, WEATHER_RESULT
 
 NAMES = {"rule": "Simple reorder rule", "simple_forecast": "Optimizer + 28-day average", "one_number": "Optimizer + one number",
          "no_road_risk": "Full system, no road risk", "full": "Full system"}
@@ -22,12 +24,12 @@ CLAIMS = {"C1 ranges": "one_number", "C2 road risk": "no_road_risk", "C4 full sy
 MEASURES = ("score", "cost", "stockout_days", "lost_supply_days", "unmet_kg", "average_stock_days")
 
 
-def compare(r: pd.DataFrame, other: str) -> dict:
-    """Full system minus the other policy, paired world by world, with a 95% interval."""
+def compare(r: pd.DataFrame, other: str, ours="full") -> dict:
+    """Our policy (the full system) minus the other policy, paired world by world, with a 95% interval."""
     out = {}
     for m in MEASURES:
         t = r.pivot(index="seed", columns="name", values=m)
-        diff = t["full"] - t[other]
+        diff = t[ours] - t[other]
         half = stats.t.ppf(.975, len(diff) - 1) * diff.std(ddof=1) / np.sqrt(len(diff)) if diff.std() else 0
         out[m] = {"mean": diff.mean(), "low": diff.mean() - half, "high": diff.mean() + half,
                   "percent": 100 * diff.mean() / t[other].mean(), "worlds_better": int((diff < 0).sum())}
@@ -58,6 +60,37 @@ def charts(r: pd.DataFrame) -> None:
     style.save(fig, "12_shortage_calibration"); plt.close(fig)
 
 
+def weather():
+    """Road predictions by day ahead, and what they change in the delivery simulation."""
+    r = pd.DataFrame(json.loads(WEATHER_RESULT.read_text())["results"])
+    out = {"average": r.groupby("name")[list(MEASURES)].mean().T.to_dict(),
+           "with_forecast_minus": {o: compare(r, o, "with_forecast") for o in ("full", "no_road_risk")},
+           "road_risk_minus_none": compare(r, "no_road_risk")}
+    (MODELS / "weather_policy_summary.json").write_text(json.dumps(out, indent=1, default=float))
+    pd.set_option("display.width", 200)
+    print(pd.DataFrame(out["average"]).round(1).to_string())
+    for name, block in (("forecast - Phase 7 road model", out["with_forecast_minus"]["full"]),
+                        ("forecast - no road risk", out["with_forecast_minus"]["no_road_risk"]),
+                        ("Phase 7 road model - no road risk", out["road_risk_minus_none"])):
+        print(f"\n{name}")
+        for m, d in block.items():
+            print(f"  {m:20}{d['mean']:>10,.1f}  [{d['low']:,.1f} to {d['high']:,.1f}]  {d['percent']:+.1f}%  better in {d['worlds_better']}/10")
+
+    style.use()
+    t = json.loads((MODELS / "road_risk_test.json").read_text())
+    names = {"usual": ("Usual for the month", style.MUTED, "--"), "none": ("Without weather forecast", style.ORANGE, "-"),
+             t["winner"]: ("With weather forecast", style.BLUE, "-")}
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
+    for ax, m, title in ((axes[0], "auc", "Finding closed roads (AUC, higher is better)"),
+                         (axes[1], "delay_mae", "Delay error on open roads (hours, lower is better)")):
+        for k, (label, color, dash) in names.items():
+            ax.plot(range(1, 8), t["result"][k][m], color=color, ls=dash, marker="o", ms=5, label=label)
+        ax.set_title(title); ax.set_xlabel("Days ahead"); ax.set_xticks(range(1, 8))
+    axes[0].set_ylim(.5, 1); axes[1].set_ylim(0, .9); axes[0].legend(loc="upper right", fontsize=9)
+    fig.suptitle("Road predictions, July to December 2025 (synthetic roads, real weather)", x=.06, ha="left")
+    fig.tight_layout(); style.save(fig, "14_road_predictions"); plt.close(fig)
+
+
 def main():
     data = json.loads(RESULT.read_text())
     r = pd.DataFrame(data["results"])
@@ -82,4 +115,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    weather() if "weather" in sys.argv else main()

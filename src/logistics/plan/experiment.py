@@ -2,6 +2,7 @@
 
 Run: uv run python -m logistics.plan.experiment tune     (Jul-Dec 2024, seeds 101-103)
      uv run python -m logistics.plan.experiment test     (all of 2025, seeds 201-210)
+     uv run python -m logistics.plan.experiment weather  (Phase 8: do weather forecasts help? seeds 301-310)
 """
 import json
 import os
@@ -19,8 +20,10 @@ STAGES = {
     # model trained up to, first day, last day, seeds
     "tune": ("val1", "2024-06-30", "2024-12-31", (101, 102, 103)),
     "test": ("val2", "2024-12-31", "2025-12-31", tuple(range(201, 211))),
+    "weather": ("val2", "2024-12-31", "2025-12-31", tuple(range(301, 311))),
 }
 TUNED, RESULT = MODELS / "policy_tuning.json", MODELS / "policy_test.json"
+WEATHER_RESULT = MODELS / "weather_policy_test.json"
 
 
 @lru_cache(maxsize=1)
@@ -42,6 +45,16 @@ def tools(stage):
     main, snow3 = simulate.make_world(w, SEED), closures.road_snow(w)
     roads = closures.train(closures.closed_table(main), snow3, main.days, cut)
     return w, p, blend, roads, snow3, cut + 1, p.position(end_day) + 1
+
+
+@lru_cache(maxsize=1)
+def weather_roads(stage):
+    """The Phase 8 road model, trained on the main world up to the start of the simulated period."""
+    from logistics.plan.road_risk import CHOICE, RoadRisk, main_world
+
+    closed, delay, wx = main_world()
+    winner = json.loads(CHOICE.read_text())["winner"]
+    return RoadRisk(winner).fit(closed, delay, wx, tools(stage)[5] - 1), wx
 
 
 @lru_cache(maxsize=1)
@@ -67,8 +80,10 @@ def job(task):
     if name == "rule":
         policy = ReorderRule(**settings)
     else:
-        model = settings.get("model", "blend")
-        policy = Optimized(Forecaster(p, blend if model == "blend" else model), roads, snow3, **settings)
+        model, extra = settings.get("model", "blend"), {}
+        if name == "with_forecast":
+            roads, extra["weather"] = weather_roads(stage)
+        policy = Optimized(Forecaster(p, blend if model == "blend" else model), roads, snow3, **settings, **extra)
     _, r = sim.run(policy, begin, end, state)
     r["score"] = r["cost"] + SCORE * r["lost_supply_days"]
     return {"name": name, "seed": seed, "settings": settings, "seconds": round(time.time() - began), **r}
@@ -126,5 +141,15 @@ def test():
     RESULT.write_text(json.dumps({"chosen": chosen, "results": results}, indent=1))
 
 
+def weather():
+    """Phase 7 settings, unchanged, on new worlds. Only the road model differs."""
+    if WEATHER_RESULT.exists():
+        sys.exit("This test has already been run.")
+    chosen = json.loads(TUNED.read_text())["chosen"]
+    runs = {"no_road_risk": chosen["no_road_risk"], "full": chosen["full"], "with_forecast": chosen["full"]}
+    results = run_all([("weather", s, n, c) for s in STAGES["weather"][3] for n, c in runs.items()])
+    WEATHER_RESULT.write_text(json.dumps({"results": results}, indent=1))
+
+
 if __name__ == "__main__":
-    {"tune": tune, "test": test}[sys.argv[1]]()
+    {"tune": tune, "test": test, "weather": weather}[sys.argv[1]]()

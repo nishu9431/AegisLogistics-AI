@@ -1,0 +1,584 @@
+{
+ "results": [
+  {
+   "name": "full",
+   "seed": 302,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 75,
+   "stockout_days": 90,
+   "stockout_pct": 0.5136986301369862,
+   "lost_supply_days": 75.34509604054969,
+   "unmet_kg": 111602.4,
+   "cost": 909200.0330000051,
+   "trips": 2530,
+   "load_pct": 99.66285833751475,
+   "km": 329635.59999999945,
+   "average_stock_days": 13.50159299719056,
+   "score": 1059890.2250811043
+  },
+  {
+   "name": "no_road_risk",
+   "seed": 301,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000,
+    "road_risk": false
+   },
+   "seconds": 101,
+   "stockout_days": 82,
+   "stockout_pct": 0.46803652968036524,
+   "lost_supply_days": 75.75947490493608,
+   "unmet_kg": 81163.1,
+   "cost": 894150.4269999992,
+   "trips": 2441,
+   "load_pct": 99.70107671372703,
+   "km": 324332.23999999743,
+   "average_stock_days": 13.797345700494482,
+   "score": 1045669.3768098714
+  },
+  {
+   "name": "with_forecast",
+   "seed": 301,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 114,
+   "stockout_days": 77,
+   "stockout_pct": 0.43949771689497713,
+   "lost_supply_days": 66.63157158578414,
+   "unmet_kg": 79390.9,
+   "cost": 890356.398,
+   "trips": 2430,
+   "load_pct": 99.82701243399765,
+   "km": 321184.5499999974,
+   "average_stock_days": 13.803575472385427,
+   "score": 1023619.5411715683
+  },
+  {
+   "name": "full",
+   "seed": 301,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 116,
+   "stockout_days": 79,
+   "stockout_pct": 0.45091324200913246,
+   "lost_supply_days": 69.41556661216345,
+   "unmet_kg": 85413.7,
+   "cost": 896828.0380000004,
+   "trips": 2437,
+   "load_pct": 99.68345888955044,
+   "km": 324933.2499999974,
+   "average_stock_days": 13.804813355975615,
+   "score": 1035659.1712243273
+  },
+  {
+   "name": "no_road_risk",
+   "seed": 302,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000,
+    "road_risk": false
+   },
+   "seconds": 69,
+   "stockout_days": 85,
+   "stockout_pct": 0.48515981735159813,
+   "lost_supply_days": 71.96379312696234,
+   "unmet_kg": 101607.4,
+   "cost": 911926.0470000055,
+   "trips": 2536,
+   "load_pct": 99.55195354278077,
+   "km": 331125.2599999992,
+   "average_stock_days": 13.450577502749201,
+   "score": 1055853.6332539301
+  },
+  {
+   "name": "with_forecast",
+   "seed": 302,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 76,
+   "stockout_days": 99,
+   "stockout_pct": 0.565068493150685,
+   "lost_supply_days": 80.35889463318023,
+   "unmet_kg": 120365.8,
+   "cost": 909196.7560000063,
+   "trips": 2520,
+   "load_pct": 99.72018611670026,
+   "km": 329325.4499999993,
+   "average_stock_days": 13.437612169045288,
+   "score": 1069914.5452663668
+  },
+  {
+   "name": "no_road_risk",
+   "seed": 303,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000,
+    "road_risk": false
+   },
+   "seconds": 105,
+   "stockout_days": 26,
+   "stockout_pct": 0.14840182648401826,
+   "lost_supply_days": 34.353404854997706,
+   "unmet_kg": 13253.9,
+   "cost": 804818.0269999997,
+   "trips": 2085,
+   "load_pct": 99.81829425502117,
+   "km": 279528.9199999972,
+   "average_stock_days": 13.601467075484035,
+   "score": 873524.836709995
+  },
+  {
+   "name": "full",
+   "seed": 303,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 108,
+   "stockout_days": 26,
+   "stockout_pct": 0.14840182648401826,
+   "lost_supply_days": 36.087515535773505,
+   "unmet_kg": 14790.5,
+   "cost": 805175.0009999996,
+   "trips": 2062,
+   "load_pct": 99.85164020175604,
+   "km": 278743.49999999715,
+   "average_stock_days": 13.638379089002703,
+   "score": 877350.0320715467
+  },
+  {
+   "name": "with_forecast",
+   "seed": 303,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 110,
+   "stockout_days": 21,
+   "stockout_pct": 0.11986301369863014,
+   "lost_supply_days": 34.23429191621817,
+   "unmet_kg": 11354.5,
+   "cost": 805600.5139999988,
+   "trips": 2069,
+   "load_pct": 99.87918481817329,
+   "km": 279557.6499999971,
+   "average_stock_days": 13.668174458102765,
+   "score": 874069.0978324352
+  },
+  {
+   "name": "full",
+   "seed": 304,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 92,
+   "stockout_days": 15,
+   "stockout_pct": 0.08561643835616438,
+   "lost_supply_days": 15.335047007421018,
+   "unmet_kg": 13007.8,
+   "cost": 790494.6739999992,
+   "trips": 1995,
+   "load_pct": 99.90945891974145,
+   "km": 273624.7699999972,
+   "average_stock_days": 13.800793488563182,
+   "score": 821164.7680148412
+  },
+  {
+   "name": "with_forecast",
+   "seed": 304,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 92,
+   "stockout_days": 9,
+   "stockout_pct": 0.05136986301369863,
+   "lost_supply_days": 9.110512951015561,
+   "unmet_kg": 3642.2,
+   "cost": 789551.9240000001,
+   "trips": 1993,
+   "load_pct": 99.94462482168348,
+   "km": 273067.34999999707,
+   "average_stock_days": 13.85427136239298,
+   "score": 807772.9499020312
+  },
+  {
+   "name": "no_road_risk",
+   "seed": 304,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000,
+    "road_risk": false
+   },
+   "seconds": 97,
+   "stockout_days": 14,
+   "stockout_pct": 0.07990867579908677,
+   "lost_supply_days": 15.581214829163718,
+   "unmet_kg": 13642.199999999999,
+   "cost": 788244.2709999989,
+   "trips": 1995,
+   "load_pct": 99.93185710208357,
+   "km": 272781.6099999972,
+   "average_stock_days": 13.76391321811053,
+   "score": 819406.7006583264
+  },
+  {
+   "name": "full",
+   "seed": 305,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 74,
+   "stockout_days": 27,
+   "stockout_pct": 0.1541095890410959,
+   "lost_supply_days": 34.190508239744226,
+   "unmet_kg": 20987.899999999998,
+   "cost": 856196.1870000005,
+   "trips": 2268,
+   "load_pct": 99.74439802137644,
+   "km": 304085.3199999978,
+   "average_stock_days": 13.838787256325393,
+   "score": 924577.203479489
+  },
+  {
+   "name": "no_road_risk",
+   "seed": 305,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000,
+    "road_risk": false
+   },
+   "seconds": 80,
+   "stockout_days": 31,
+   "stockout_pct": 0.1769406392694064,
+   "lost_supply_days": 38.45131030085105,
+   "unmet_kg": 27792.7,
+   "cost": 855174.0900000007,
+   "trips": 2268,
+   "load_pct": 99.76296816976144,
+   "km": 302588.6499999977,
+   "average_stock_days": 13.803159603287462,
+   "score": 932076.7106017028
+  },
+  {
+   "name": "full",
+   "seed": 306,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 82,
+   "stockout_days": 17,
+   "stockout_pct": 0.09703196347031963,
+   "lost_supply_days": 18.422592012682884,
+   "unmet_kg": 13849.0,
+   "cost": 856731.6589999988,
+   "trips": 2222,
+   "load_pct": 99.89253558718872,
+   "km": 300819.72999999725,
+   "average_stock_days": 13.797201131524623,
+   "score": 893576.8430253646
+  },
+  {
+   "name": "no_road_risk",
+   "seed": 306,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000,
+    "road_risk": false
+   },
+   "seconds": 72,
+   "stockout_days": 20,
+   "stockout_pct": 0.1141552511415525,
+   "lost_supply_days": 23.149191188341568,
+   "unmet_kg": 18556.4,
+   "cost": 860045.7319999987,
+   "trips": 2233,
+   "load_pct": 99.88348864142537,
+   "km": 304465.1199999975,
+   "average_stock_days": 13.765768608867738,
+   "score": 906344.1143766819
+  },
+  {
+   "name": "with_forecast",
+   "seed": 305,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 88,
+   "stockout_days": 30,
+   "stockout_pct": 0.17123287671232876,
+   "lost_supply_days": 41.007021804335565,
+   "unmet_kg": 30564.1,
+   "cost": 854245.5950000001,
+   "trips": 2262,
+   "load_pct": 99.80267203254915,
+   "km": 302563.55999999784,
+   "average_stock_days": 13.84319810382003,
+   "score": 936259.6386086713
+  },
+  {
+   "name": "with_forecast",
+   "seed": 306,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 72,
+   "stockout_days": 17,
+   "stockout_pct": 0.09703196347031963,
+   "lost_supply_days": 18.808790492457575,
+   "unmet_kg": 15120.6,
+   "cost": 857734.6289999988,
+   "trips": 2222,
+   "load_pct": 99.89020662629139,
+   "km": 302616.3799999976,
+   "average_stock_days": 13.78451825056541,
+   "score": 895352.2099849139
+  },
+  {
+   "name": "no_road_risk",
+   "seed": 307,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000,
+    "road_risk": false
+   },
+   "seconds": 83,
+   "stockout_days": 39,
+   "stockout_pct": 0.2226027397260274,
+   "lost_supply_days": 37.12693081801586,
+   "unmet_kg": 54142.6,
+   "cost": 863620.4380000002,
+   "trips": 2272,
+   "load_pct": 99.8623044829118,
+   "km": 307698.18999999756,
+   "average_stock_days": 13.874637961533807,
+   "score": 937874.299636032
+  },
+  {
+   "name": "with_forecast",
+   "seed": 307,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 93,
+   "stockout_days": 44,
+   "stockout_pct": 0.2511415525114155,
+   "lost_supply_days": 42.1471005306278,
+   "unmet_kg": 51995.799999999996,
+   "cost": 866134.868,
+   "trips": 2262,
+   "load_pct": 99.73369158464148,
+   "km": 307857.06999999756,
+   "average_stock_days": 13.895330278568911,
+   "score": 950429.0690612557
+  },
+  {
+   "name": "full",
+   "seed": 307,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 97,
+   "stockout_days": 32,
+   "stockout_pct": 0.182648401826484,
+   "lost_supply_days": 30.629615622079886,
+   "unmet_kg": 36231.4,
+   "cost": 867212.2440000001,
+   "trips": 2262,
+   "load_pct": 99.80859394368693,
+   "km": 306611.0099999974,
+   "average_stock_days": 13.912109606142671,
+   "score": 928471.4752441598
+  },
+  {
+   "name": "full",
+   "seed": 308,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 89,
+   "stockout_days": 5,
+   "stockout_pct": 0.028538812785388126,
+   "lost_supply_days": 2.331513119238569,
+   "unmet_kg": 3475.4,
+   "cost": 805531.0309999982,
+   "trips": 2098,
+   "load_pct": 99.90076326002597,
+   "km": 277964.0999999972,
+   "average_stock_days": 13.900684155783868,
+   "score": 810194.0572384753
+  },
+  {
+   "name": "no_road_risk",
+   "seed": 308,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000,
+    "road_risk": false
+   },
+   "seconds": 90,
+   "stockout_days": 7,
+   "stockout_pct": 0.039954337899543384,
+   "lost_supply_days": 2.7410445955830247,
+   "unmet_kg": 6181.6,
+   "cost": 810689.8249999977,
+   "trips": 2118,
+   "load_pct": 99.81841633558186,
+   "km": 282528.6799999973,
+   "average_stock_days": 13.852510344099661,
+   "score": 816171.9141911638
+  },
+  {
+   "name": "full",
+   "seed": 309,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 96,
+   "stockout_days": 33,
+   "stockout_pct": 0.18835616438356165,
+   "lost_supply_days": 38.6634434375197,
+   "unmet_kg": 37800.799999999996,
+   "cost": 811768.1379999967,
+   "trips": 2071,
+   "load_pct": 99.78429584694362,
+   "km": 283154.4899999971,
+   "average_stock_days": 13.664252446065488,
+   "score": 889095.0248750361
+  },
+  {
+   "name": "with_forecast",
+   "seed": 308,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 100,
+   "stockout_days": 3,
+   "stockout_pct": 0.017123287671232876,
+   "lost_supply_days": 1.6909534976638347,
+   "unmet_kg": 2418.4,
+   "cost": 809905.8659999985,
+   "trips": 2114,
+   "load_pct": 99.86195306725807,
+   "km": 281445.8199999975,
+   "average_stock_days": 13.868012438324252,
+   "score": 813287.7729953262
+  },
+  {
+   "name": "no_road_risk",
+   "seed": 309,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000,
+    "road_risk": false
+   },
+   "seconds": 90,
+   "stockout_days": 47,
+   "stockout_pct": 0.2682648401826484,
+   "lost_supply_days": 57.35297630663402,
+   "unmet_kg": 53132.9,
+   "cost": 810184.825999997,
+   "trips": 2073,
+   "load_pct": 99.79199363534255,
+   "km": 282880.3499999973,
+   "average_stock_days": 13.61876812986123,
+   "score": 924890.778613265
+  },
+  {
+   "name": "with_forecast",
+   "seed": 309,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 84,
+   "stockout_days": 37,
+   "stockout_pct": 0.21118721461187215,
+   "lost_supply_days": 45.23634378841124,
+   "unmet_kg": 42821.0,
+   "cost": 810734.3919999972,
+   "trips": 2063,
+   "load_pct": 99.84752526197603,
+   "km": 283811.17999999714,
+   "average_stock_days": 13.64699817591376,
+   "score": 901207.0795768197
+  },
+  {
+   "name": "full",
+   "seed": 310,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 75,
+   "stockout_days": 77,
+   "stockout_pct": 0.43949771689497713,
+   "lost_supply_days": 81.91052439288443,
+   "unmet_kg": 58636.0,
+   "cost": 872419.0100000013,
+   "trips": 2329,
+   "load_pct": 99.90621972469091,
+   "km": 310802.89999999787,
+   "average_stock_days": 13.71157560689975,
+   "score": 1036240.0587857701
+  },
+  {
+   "name": "no_road_risk",
+   "seed": 310,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000,
+    "road_risk": false
+   },
+   "seconds": 80,
+   "stockout_days": 82,
+   "stockout_pct": 0.46803652968036524,
+   "lost_supply_days": 95.3470629997656,
+   "unmet_kg": 77243.3,
+   "cost": 870025.1260000009,
+   "trips": 2326,
+   "load_pct": 99.86272957181485,
+   "km": 308841.36999999784,
+   "average_stock_days": 13.72313605824554,
+   "score": 1060719.251999532
+  },
+  {
+   "name": "with_forecast",
+   "seed": 310,
+   "settings": {
+    "later": 1.5,
+    "penalty": 8000
+   },
+   "seconds": 86,
+   "stockout_days": 73,
+   "stockout_pct": 0.4166666666666667,
+   "lost_supply_days": 82.61963230869742,
+   "unmet_kg": 78155.3,
+   "cost": 870811.1940000012,
+   "trips": 2311,
+   "load_pct": 99.87909638028788,
+   "km": 308614.1099999978,
+   "average_stock_days": 13.73538515329157,
+   "score": 1036050.458617396
+  }
+ ]
+}

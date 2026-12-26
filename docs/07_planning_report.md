@@ -72,7 +72,8 @@ closure rate for that month.
 | 3 | 0.72 | 0.61 |
 | 7 | 0.70 | 0.62 |
 
-It uses no weather forecast, so it is much weaker beyond one day. That probably limits C2.
+It uses no weather forecast, so it is much weaker beyond one day. Phase 8 adds weather forecasts
+and tests C2 again (`08_gis_weather_report.md`).
 
 ## 5. How it works
 

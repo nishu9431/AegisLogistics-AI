@@ -16,7 +16,7 @@ from logistics.db import connect
 # Everything except app_user
 TABLES = """recommendation, shipment, plan_unmet, plan_delivery, plan_trip_leg, plan_trip, plan,
 route_risk, stockout_risk, forecast_total, forecast_daily, model_version, stock_daily,
-route_status_daily, weather_daily, stock_policy, route, vehicle_fleet, vehicle_type,
+route_status_daily, weather_daily, weather_forecast, stock_policy, route, vehicle_fleet, vehicle_type,
 category, location, data_source, sim.true_demand, sim.policy_run"""
 
 CHECKS = {

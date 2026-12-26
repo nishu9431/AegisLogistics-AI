@@ -62,12 +62,14 @@ class Optimized:
 
     ranges=False     use one forecast number x `margin` instead of a range (claim C1)
     road_risk=False  assume the next delivery always gets through (claim C2)
+    weather=...      road_risk.Weather with forecasts; `road_models` is then a RoadRisk (Phase 8)
     """
 
     def __init__(self, forecaster, road_models, snow3, model="blend", penalty=2000.0, later=.8,
-                 ranges=True, margin=1.0, road_risk=True):
+                 ranges=True, margin=1.0, road_risk=True, weather=None):
         self.forecaster, self.roads, self.snow3, self.model = forecaster, road_models, snow3, model
         self.penalty, self.later, self.ranges, self.margin, self.road_risk = penalty, later, ranges, margin, road_risk
+        self.weather = weather
         self.draws = np.random.default_rng(0).random((200, 3, len(ROAD_KEYS)))
         self.table = None            # one policy object serves one simulated world
 
@@ -85,7 +87,8 @@ class Optimized:
         if self.table is None:
             self.table = closures.closed_table(sim.w)
         closed = self.table
-        p = closures.predict(self.roads, closed, self.snow3, sim.w.days, t)
+        p = (closures.predict(self.roads, closed, self.snow3, sim.w.days, t) if self.weather is None
+             else self.roads.closure(closed, self.weather, t))
         used = sorted({g for v in gaps.values() for g in v})
         reach = {}
         for j, g in enumerate(used):

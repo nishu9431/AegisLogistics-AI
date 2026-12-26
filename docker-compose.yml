@@ -14,6 +14,7 @@ services:
       - db_data:/var/lib/postgresql/data
       # Runs only when the database volume is empty.
       - ./db/init/01_schema.sql:/docker-entrypoint-initdb.d/20_schema.sql:ro
+      - ./db/init/02_weather_forecast.sql:/docker-entrypoint-initdb.d/30_weather_forecast.sql:ro
       - ./db/tests:/tests:ro
     mem_limit: 512m
     healthcheck:

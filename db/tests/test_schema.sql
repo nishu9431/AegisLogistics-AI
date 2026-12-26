@@ -107,6 +107,10 @@ SELECT pg_temp.must_fail('recommendation with no evidence',
 SELECT pg_temp.must_fail('recommendation accepted by nobody',
  $$INSERT INTO recommendation (kind,severity,message,evidence,status)
    VALUES ('shortage','info','x','{"a":1}','accepted')$$, '23514');
+SELECT pg_temp.must_fail('weather forecast for a day before it was made',
+ $$INSERT INTO weather_forecast VALUES (902,'2025-07-10','2025-07-09',-5,2,0,3,20,901)$$, '23514');
+SELECT pg_temp.must_fail('weather forecast with negative snow',
+ $$INSERT INTO weather_forecast VALUES (902,'2025-07-10','2025-07-11',-5,2,0,-3,20,901)$$, '23514');
 
 -- A properly signed approval must work
 UPDATE plan SET status='approved', decided_by=901, decided_at=now() WHERE id=901;
