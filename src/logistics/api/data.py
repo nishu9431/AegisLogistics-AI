@@ -7,20 +7,20 @@ from psycopg.rows import tuple_row
 from pydantic import BaseModel
 
 from logistics.api.deps import Db, User
+from logistics.api.replies import Level, MapLayers, Meta, SiteKind, Summary, Weather, WhatIf
 from logistics.data.network import CATS, SITE
 from logistics.geo.impact import cut_off_by, describe
-from logistics.geo.layers import layers
+from logistics.geo.layers import latest_plans, layers
 from logistics.plan.roads import KEY
 
 router = APIRouter(prefix="/api", tags=["Data"])
-Level = Literal["critical", "warning", "ok"]
 LEVEL = "CASE WHEN {0} >= .8 THEN 'critical' WHEN {0} >= .5 THEN 'warning' WHEN {0} IS NOT NULL THEN 'ok' END"
 
 
 class Stock(BaseModel):
     site: str
     site_name: str
-    site_kind: str
+    site_kind: SiteKind
     category: str
     category_name: str
     unit: str
@@ -79,7 +79,7 @@ def known(site: str, category: str) -> None:
 
 
 @router.get("/meta")
-def meta(user: User, db: Db) -> dict:
+def meta(user: User, db: Db) -> Meta:
     """Names, units and the origin of every dataset."""
     return {"notice": "Fictional network with synthetic stock, demand and roads. This is not Indian Army data.",
             "as_of": db.execute("SELECT max(day) AS d FROM stock_daily").fetchone()["d"],
@@ -89,7 +89,7 @@ def meta(user: User, db: Db) -> dict:
 
 
 @router.get("/summary")
-def summary(user: User, db: Db) -> dict:
+def summary(user: User, db: Db) -> Summary:
     """The numbers at the top of the dashboard."""
     return db.execute("""
         WITH risk AS (SELECT r.probability AS p, r.location_id FROM stockout_risk r
@@ -153,14 +153,25 @@ def forecast(site: str, category: str, user: User, db: Db, history_days: Annotat
 
 
 @router.get("/map")
-def map_layers(user: User, db: Db) -> dict:
-    """Sites, roads and planned trips. Coordinates are km on an invented flat map, not longitude and latitude."""
+def map_layers(user: User, db: Db, plan_id: int | None = None) -> MapLayers:
+    """Sites, roads and planned trips. Coordinates are km on an invented flat map, not longitude and latitude.
+
+    `plan_id` shows the trips of one plan, such as an approved one. Without it, trips of the newest plan of each strategy.
+    Stock, risks and roads are always the newest ones.
+    """
     with db.cursor(row_factory=tuple_row) as cur:
-        return layers(cur)
+        ids = [plan_id] if plan_id is not None else list(latest_plans(cur).values())
+        plans = db.execute("""SELECT id AS plan_id, plan_day, strategy, status FROM plan WHERE id = ANY(%s)
+                              ORDER BY array_position(ARRAY['lowest_cost','balanced','lowest_risk'], strategy)""", (ids,)).fetchall()
+        if plan_id is not None and not plans:
+            raise HTTPException(404, "No such plan.")
+        found = layers(cur, {p["plan_id"]: p["plan_id"] for p in plans})
+    found["trips"] = [p | found["trips"][p["plan_id"]] for p in plans]
+    return found
 
 
 @router.get("/weather")
-def weather(user: User, db: Db) -> dict:
+def weather(user: User, db: Db) -> Weather:
     """Newest stored weather forecast for each site, and the risk for each road and day."""
     return {"credit": "Weather data by Open-Meteo.com, CC BY 4.0. Civilian towns in Colorado, USA, assigned to fictional sites.",
             "sites": db.execute("""SELECT l.code AS site, l.name, f.made_on, f.target_day AS day, f.temp_min_c::float, f.temp_max_c::float,
@@ -174,7 +185,7 @@ def weather(user: User, db: Db) -> dict:
 
 
 @router.get("/what-if/roads")
-def what_if(user: User, closed: Annotated[list[str], Query(min_length=1, max_length=19, examples=[["R1-F2"]])]) -> dict:
+def what_if(user: User, closed: Annotated[list[str], Query(min_length=1, max_length=19, examples=[["R1-F2"]])]) -> WhatIf:
     """Which sites need a detour, or are cut off, if these roads close together?"""
     pairs = [tuple(r.split("-")) for r in closed]
     if any(p not in KEY for p in pairs):

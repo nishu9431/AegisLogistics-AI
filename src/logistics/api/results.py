@@ -4,6 +4,7 @@ import json
 from fastapi import APIRouter
 
 from logistics.api.deps import Db, User
+from logistics.api.replies import Comparisons, ModelVersion, Monitoring, Planning
 from logistics.config import MODELS
 
 router = APIRouter(prefix="/api/models", tags=["Model performance"])
@@ -15,14 +16,14 @@ def saved(name: str):
 
 
 @router.get("")
-def versions(user: User, db: Db) -> list[dict]:
+def versions(user: User, db: Db) -> list[ModelVersion]:
     """Every model version in use or kept for monitoring."""
     return db.execute("""SELECT id, task, algorithm, trained_at, train_start, train_end, is_active, params, metrics
                          FROM model_version ORDER BY task, id DESC""").fetchall()
 
 
 @router.get("/comparison")
-def comparison(user: User) -> dict:
+def comparison(user: User) -> Comparisons:
     """All forecasting models on the same splits. Error = WAPE of 7, 15 and 30-day totals; lower is better."""
     out = {}
     for name, kind in (("ours", "synthetic"), ("m5", "public")):
@@ -35,7 +36,7 @@ def comparison(user: User) -> dict:
 
 
 @router.get("/planning")
-def planning(user: User) -> dict:
+def planning(user: User) -> Planning:
     """Shortage risk, road risk and the simulated comparison of delivery policies (synthetic data)."""
     return {"note": "Simulation on synthetic data. These numbers do not show real-world performance.",
             "policies": saved("policy_summary"), "shortage_risk": saved("risk_checks")["shortage"],
@@ -43,7 +44,7 @@ def planning(user: User) -> dict:
 
 
 @router.get("/monitoring")
-def monitoring(user: User, db: Db) -> dict:
+def monitoring(user: User, db: Db) -> Monitoring:
     """Past daily forecasts against what was issued, by month. Stockout days are left out: they hide true demand."""
     rows = db.execute("""
         SELECT to_char(s.day, 'YYYY-MM') AS month, c.code AS category, count(*) AS days,

@@ -68,7 +68,8 @@ def latest_plans(cur) -> dict:
         WHERE plan_day = (SELECT max(plan_day) FROM plan) ORDER BY strategy, id DESC""").fetchall())
 
 
-def layers(cur) -> dict:
+def layers(cur, plans: dict | None = None) -> dict:
+    """All layers. `plans` = {name: plan id} chooses the trips; the default is the newest plan of each strategy."""
     roads = collection(cur, ROADS)
     shut = frozenset((f["properties"]["from"], f["properties"]["to"]) for f in roads["features"] if f["properties"]["closed_at_last_report"])
     for f in roads["features"]:
@@ -77,7 +78,7 @@ def layers(cur) -> dict:
     return {"coordinates": "kilometres on an invented flat map (not longitude/latitude)",
             "data": "Synthetic network and stock. Weather: Open-Meteo.com, CC BY 4.0, civilian towns assigned to fictional sites.",
             "sites": collection(cur, SITES), "roads": roads,
-            "trips": {name: collection(cur, TRIPS, (i,)) for name, i in latest_plans(cur).items()}}
+            "trips": {name: collection(cur, TRIPS, (i,)) for name, i in (latest_plans(cur) if plans is None else plans).items()}}
 
 
 def draw(data: dict, plan="balanced") -> None:

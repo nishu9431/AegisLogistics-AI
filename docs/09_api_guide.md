@@ -2,7 +2,7 @@
 
 > The API serves a fictional network with **synthetic** stock, demand and roads. Only the weather is real public data.
 
-FastAPI, 24 endpoints. With the server running, http://127.0.0.1:8010/docs lists all of them and lets you try them.
+FastAPI, 25 endpoints. With the server running, http://127.0.0.1:8010/docs lists all of them and lets you try them.
 
 ## 1. Start
 
@@ -25,7 +25,7 @@ There is no default account. The admin can add planners and viewers through the 
 | `/summary` | GET | logged in | Dashboard numbers |
 | `/inventory` | GET | logged in | Stock, days of supply, shortage risk, reorder quantity |
 | `/forecasts/{site}/{category}` | GET | logged in | Recent history and 30-day forecast with range |
-| `/map`, `/weather` | GET | logged in | Map layers; weather forecast and road risk |
+| `/map`, `/weather` | GET | logged in | Map layers (`/map?plan_id=5` shows one plan, such as the approved one); weather forecast and road risk |
 | `/what-if/roads?closed=R1-F2` | GET | logged in | Effect of closing roads |
 | `/plans`, `/plans/{id}` | GET | logged in | Three plans; every truck and load |
 | `/plans/{id}/decision` | POST | planner | Approve or reject |
@@ -71,9 +71,11 @@ The 25% limit is a simple choice, not a statistical test.
 
 ## 6. Tests
 
-17 API tests (67 Python tests in total). They run in a database transaction that is always rolled back.
+20 API tests (70 Python tests in total). They run in a database transaction that is always rolled back.
 
 - One test reads the API's own endpoint list and checks that each needs a login, so a new endpoint cannot be forgotten.
+- Every reply has an exact type, from which the web interface generates its own. A test compares each larger reply with
+  the raw data, so no field can be lost.
 - Others cover roles, bad tokens, blocked logins, single approval and job failures.
 - On the real server, each read endpoint answered in under 40 ms (one user, one laptop; not a load test).
 

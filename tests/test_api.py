@@ -1,13 +1,15 @@
 """API tests on the project database. Everything runs in one transaction that is rolled back."""
+import json
 import time
 from datetime import datetime, timedelta, timezone
 
 import jwt
 import pytest
+from fastapi.encoders import jsonable_encoder
 from fastapi.testclient import TestClient
 from psycopg.rows import dict_row
 
-from logistics.api import auth, deps, jobs
+from logistics.api import auth, data, decisions, deps, jobs, results
 from logistics.api.main import app
 from logistics.db import connect
 
@@ -142,12 +144,49 @@ def test_forecast(api):
 def test_map_weather_and_what_if(api):
     who = login(api, "viewer")
     m = api.get("/api/map", headers=who).json()
-    assert len(m["sites"]["features"]) == 11 and len(m["roads"]["features"]) == 19 and set(m["trips"]) == {"lowest_cost", "balanced", "lowest_risk"}
+    assert len(m["sites"]["features"]) == 11 and len(m["roads"]["features"]) == 19 and [t["strategy"] for t in m["trips"]] == ["lowest_cost", "balanced", "lowest_risk"]
     w = api.get("/api/weather", headers=who).json()
     assert len(w["sites"]) == 11 * 7 and len(w["roads"]) == 19 * 7 and "Open-Meteo" in w["credit"]
     assert "Eskhollow needs a detour" in api.get("/api/what-if/roads?closed=R1-F2", headers=who).json()["message"]
     assert "Brackmoor" in api.get("/api/what-if/roads?closed=C0-R1", headers=who).json()["message"]
     assert api.get("/api/what-if/roads?closed=X-Y", headers=who).status_code == 422
+
+
+def test_map_can_show_one_chosen_plan(api, db):
+    """After new plans are calculated, an approved plan must still be reachable on the map."""
+    who = login(api, "planner")
+    old = api.get("/api/plans", headers=who).json()[0]
+    api.post(f"/api/plans/{old['id']}/decision", json={"decision": "approved"}, headers=who)
+    new = db.execute("INSERT INTO plan (plan_day, strategy, total_cost) VALUES (%s, %s, 1) RETURNING id", (old["plan_day"], old["strategy"])).fetchone()["id"]
+    usual = {t["strategy"]: t["plan_id"] for t in api.get("/api/map", headers=who).json()["trips"]}
+    assert usual[old["strategy"]] == new
+    chosen = api.get(f"/api/map?plan_id={old['id']}", headers=who).json()
+    assert [(t["plan_id"], t["status"], len(t["features"])) for t in chosen["trips"]] == [(old["id"], "approved", old["trips"])]
+    assert len(chosen["sites"]["features"]) == 11
+    assert api.get("/api/map?plan_id=999999999", headers=who).status_code == 404
+    assert api.get("/api/map?plan_id=x", headers=who).status_code == 422
+
+
+def test_reply_types_lose_nothing(api, db):
+    """Compare each typed reply with the raw answer of its function."""
+    who, plan = login(api, "viewer"), db.execute("SELECT max(id) AS i FROM plan").fetchone()["i"]
+    raw = {"/api/meta": data.meta({}, db), "/api/summary": data.summary({}, db), "/api/inventory": data.inventory({}, db),
+           "/api/map": data.map_layers({}, db), "/api/weather": data.weather({}, db), "/api/plans": decisions.plans({}, db),
+           "/api/what-if/roads?closed=R1-F2&closed=C0-R1": data.what_if({}, ["R1-F2", "C0-R1"]),
+           f"/api/plans/{plan}": decisions.plan(plan, {}, db), "/api/recommendations": decisions.recommendations({}, db),
+           "/api/models": results.versions({}, db), "/api/models/comparison": results.comparison({}),
+           "/api/models/planning": results.planning({}), "/api/models/monitoring": results.monitoring({}, db)}
+    for url, answer in raw.items():
+        same_clock = json.dumps(jsonable_encoder(answer)).replace("+00:00", "Z")      # two spellings of UTC
+        assert api.get(url, headers=who).json() == json.loads(same_clock), url
+
+
+def test_every_reply_has_an_exact_type():
+    """The web interface is generated from this description, so "some object" is not enough."""
+    for path, methods in app.openapi()["paths"].items():
+        for method, about in methods.items():
+            good = next(v for k, v in about["responses"].items() if k.startswith("2"))
+            assert "$ref" in str(good["content"]["application/json"]["schema"]), (method, path)
 
 
 def test_model_pages(api):

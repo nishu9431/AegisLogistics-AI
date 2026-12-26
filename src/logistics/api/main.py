@@ -11,6 +11,7 @@ from psycopg_pool import PoolTimeout
 
 from logistics.api import auth, data, decisions, jobs, results
 from logistics.api.deps import Db, lifespan
+from logistics.api.replies import Health
 
 app = FastAPI(title="Predictive Logistics API", version="0.1.0", lifespan=lifespan,
               description="Fictional supply network with **synthetic** stock, demand and roads. Not Indian Army data. "
@@ -42,7 +43,7 @@ async def bad_input(request: Request, error: RequestValidationError):
 
 
 @app.get("/api/health", tags=["Health"])
-def health(db: Db) -> dict:
+def health(db: Db) -> Health:
     """Open to everyone: is the service ready?"""
     if not db.execute("SELECT EXISTS (SELECT FROM location) AS ok").fetchone()["ok"]:
         raise HTTPException(503, "The database is empty. Load the data first.")

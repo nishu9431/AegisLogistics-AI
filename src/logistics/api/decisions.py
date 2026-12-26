@@ -1,11 +1,12 @@
 """Plans and recommendations. The system proposes; a named planner decides."""
-from datetime import date, datetime
+from datetime import datetime
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from logistics.api.deps import Db, Planner, User
+from logistics.api.replies import Plan, PlanDetail
 
 router = APIRouter(prefix="/api", tags=["Plans and recommendations"])
 WHO = "u.email AS decided_by, {0}.decided_at"
@@ -17,21 +18,6 @@ class PlanDecision(BaseModel):
 
 class AdviceDecision(BaseModel):
     decision: Literal["accepted", "rejected"]
-
-
-class Plan(BaseModel):
-    id: int
-    plan_day: date
-    strategy: Literal["lowest_cost", "balanced", "lowest_risk"]
-    status: Literal["proposed", "approved", "rejected"]
-    cost: float                       # invented cost units
-    trips: int
-    tonnes: float
-    expected_lost_supply_days: float | None
-    unmet_supplies: int
-    limits: list[str]
-    decided_by: str | None
-    decided_at: datetime | None
 
 
 class Advice(BaseModel):
@@ -74,7 +60,7 @@ def plans(user: User, db: Db, all_days: bool = False) -> list[Plan]:
 
 
 @router.get("/plans/{plan_id}")
-def plan(plan_id: int, user: User, db: Db) -> dict:
+def plan(plan_id: int, user: User, db: Db) -> PlanDetail:
     """One plan with every truck, its route and its load."""
     row = db.execute(PLAN + " WHERE p.id = %s", (plan_id,)).fetchone()
     if row is None:
