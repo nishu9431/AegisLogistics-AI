@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router";
 import { vi } from "vitest";
 import { App, newCache } from "./App";
 import { setToken, type Role } from "./api/client";
-import type { Advice, Job, MapLayers, Plan, PlanDetail, Stock } from "./api/queries";
+import type { Advice, Forecast, Job, MapLayers, Plan, PlanDetail, Stock } from "./api/queries";
 import type { components } from "./api/schema";
 
 export const json = (body: unknown, status = 200) =>
@@ -72,6 +72,16 @@ const map = (chosen: Plan[]): MapLayers => ({
       properties: { trip: 1, vehicle: "Light truck", load_kg: 1500, capacity_kg: 2000, km: 84, stops: ["Larkholm"], highest_chance_next_day: 0.01 } }] })),
 });
 
+export const forecast = (site: string, category: string): Forecast => ({
+  site, category, unit: "litre", made_on: "2025-12-31", model_id: 46, algorithm: "blend", range_meaning: "80% range: about 8 in 10 values",
+  history: [
+    { day: "2025-12-30", issued: 2075, closing: 900, received: 0, stockout: false },
+    { day: "2025-12-31", issued: 900, closing: 0, received: 0, stockout: true },
+  ],
+  daily: [{ day: "2026-01-01", low: 1969.86, middle: 2523.24, high: 3239.88 }, { day: "2026-01-02", low: 5.25, middle: 7.31, high: 9 }],
+  totals: [{ days: 7, low: 14537.87, middle: 17500.68, high: 21257.6 }, { days: 15, low: 32882, middle: 38112, high: 45964 }, { days: 30, low: 65599, middle: 74801, high: 89265 }],
+});
+
 export const job = (change: Partial<Job> = {}): Job => ({
   kind: "plan", status: "running", started_by: "planner@example.com", started_at: "2026-01-01T08:00:00Z", finished_at: null, message: "Working...", ...change,
 });
@@ -87,7 +97,7 @@ type Data = { summary?: unknown; stock?: Stock[]; advice?: Advice[]; plans?: Pla
 
 /** Each person's token is "token-<role>" and their email is "<role>@example.com". `special` can replace any answer. */
 export function server(special: Special = () => undefined, data: Data = {}) {
-  const calls: { path: string; method: string; token: string | null; body: string }[] = [];
+  const calls: { path: string; query: string; method: string; token: string | null; body: string }[] = [];
   let alerts = data.advice ?? [advice()];
   let proposals = data.plans ?? plans();
   vi.stubGlobal("fetch", async (request: Request) => {
@@ -95,7 +105,7 @@ export function server(special: Special = () => undefined, data: Data = {}) {
     const path = url.pathname;
     const token = request.headers.get("Authorization");
     const body = await request.clone().text();
-    calls.push({ path, method: request.method, token, body });
+    calls.push({ path, query: url.search, method: request.method, token, body });
     const answer = special(path, request);
     if (answer) return answer;
     const account = (role: string) => ({ id: 1, email: `${role}@example.com`, role, is_active: true });
@@ -111,6 +121,8 @@ export function server(special: Special = () => undefined, data: Data = {}) {
     if (path === "/api/meta") return json(meta);
     if (path === "/api/summary") return json(data.summary ?? summary);
     if (path === "/api/inventory") return json(data.stock ?? [stock()]);
+    const wanted = path.match(/^\/api\/forecasts\/(\w+)\/(\w+)$/);
+    if (wanted) return /^F\d$/.test(wanted[1]!) ? json(forecast(wanted[1]!, wanted[2]!)) : json({ detail: "There is no forecast for this supply. Forecasts cover forward sites only." }, 404);
     if (path === "/api/recommendations") return json(alerts.filter((a) => a.status === (url.searchParams.get("status") ?? "open")));
     if (path === "/api/jobs/latest") return json(null);
     if (path === "/api/jobs/plan") return role === "planner" ? json(job(), 202) : json({ detail: "Only a planner can do this." }, 403);

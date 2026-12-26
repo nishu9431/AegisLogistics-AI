@@ -114,7 +114,7 @@ test.each([["Accept", "accepted", "Accepted"], ["Reject", "rejected", "Rejected"
   await waitFor(() => expect(screen.queryByRole("heading", { name: FUEL })).toBeNull());
   const notice = screen.getByText(`${label}: ${FUEL}`);
   expect(notice).toHaveFocus();
-  expect(calls.filter((c) => c.method === "POST")).toEqual([{ path: DECISION, method: "POST", token: "Bearer token-planner", body: JSON.stringify({ decision: value }) }]);
+  expect(calls.filter((c) => c.method === "POST")).toEqual([{ path: DECISION, query: "", method: "POST", token: "Bearer token-planner", body: JSON.stringify({ decision: value }) }]);
   await user.selectOptions(screen.getByLabelText("Status"), label);
   const done = await card(FUEL);
   expect(done).toHaveTextContent(`${label} by planner@example.com`);

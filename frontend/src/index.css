@@ -16,6 +16,9 @@
   --color-critical: #dc3c3d;
   --color-warning: #fbb315;
   --color-ok: #0aac23;
+  /* Chart series, checked for colour blindness. */
+  --color-actual: #257de0;
+  --color-forecast: #f47230;
 }
 
 body {

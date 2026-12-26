@@ -21,7 +21,7 @@ function Calculation({ onDone }: { onDone: (notice: Notice | null) => void }) {
   useEffect(() => {
     if (before.current?.status === "running" && now?.status !== "running") {
       // Finished: everything that depends on the plans has changed.
-      for (const name of ["plans", "plan", "map", "advice", "summary", "inventory"]) void cache.invalidateQueries({ queryKey: [name] });
+      for (const name of ["plans", "plan", "map", "advice", "summary", "inventory", "forecast"]) void cache.invalidateQueries({ queryKey: [name] });
       // Remove "has started", or explain why there is no result.
       onDone(now ? null : { good: false, text: "The server was restarted, so the result of the calculation is not known. Check the plans below." });
     }

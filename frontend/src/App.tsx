@@ -8,11 +8,13 @@ import { Message, buttonStyle } from "./components/Message";
 import { PAGES, mayOpen, type Page } from "./pages";
 import { Alerts } from "./pages/Alerts";
 import { Dashboard } from "./pages/Dashboard";
+import { Inventory } from "./pages/Inventory";
 import { Login } from "./pages/Login";
 import { Planned } from "./pages/Planned";
 import { Plans } from "./pages/Plans";
 
-// The map library is large, so it is only downloaded when the map is opened.
+// The map and chart libraries are large, so each is only downloaded when its page is opened.
+const Forecasts = lazy(() => import("./pages/Forecasts"));
 const MapPage = lazy(() => import("./pages/Map"));
 
 /** Everything except the login page needs a user. */
@@ -45,7 +47,7 @@ function Allowed({ page, children }: { page: Page; children: ReactNode }) {
 }
 
 /** The pages that exist so far. Every other page in the list shows "not built yet". */
-const BUILT: Record<string, ComponentType> = { "/": Dashboard, "/alerts": Alerts, "/plans": Plans, "/map": MapPage };
+const BUILT: Record<string, ComponentType> = { "/": Dashboard, "/alerts": Alerts, "/plans": Plans, "/map": MapPage, "/inventory": Inventory, "/forecasts": Forecasts };
 
 function Pages() {
   return (

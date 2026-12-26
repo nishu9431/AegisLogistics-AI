@@ -10,6 +10,7 @@ export type Plan = Schemas["Plan"];
 export type PlanDetail = Schemas["PlanDetail"];
 export type Job = Schemas["Job"];
 export type MapLayers = Schemas["MapLayers"];
+export type Forecast = Schemas["Forecast"];
 export type Status = Advice["status"];
 
 export const useMeta = () =>
@@ -47,6 +48,13 @@ export const useJob = () =>
     queryKey: ["job"],
     queryFn: () => ask(api.GET("/api/jobs/latest")),
     refetchInterval: (query) => (query.state.data?.status === "running" ? 2000 : false),
+  });
+
+export const useForecast = (site: string, category: string, historyDays: number) =>
+  useQuery({
+    queryKey: ["forecast", site, category, historyDays],
+    queryFn: () => ask(api.GET("/api/forecasts/{site}/{category}", { params: { path: { site, category }, query: { history_days: historyDays } } })),
+    placeholderData: keepPreviousData,
   });
 
 export const STRATEGY: Record<Plan["strategy"], string> = { lowest_cost: "Lowest cost", balanced: "Balanced", lowest_risk: "Lowest risk" };
