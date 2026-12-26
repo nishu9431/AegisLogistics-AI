@@ -1,0 +1,79 @@
+[
+ {
+  "settings": {
+   "max_depth": 5,
+   "learning_rate": 0.05,
+   "n_estimators": 250,
+   "min_child_weight": 50
+  },
+  "val1": 0.07740618437879127,
+  "val2": 0.06489061575831089,
+  "mean": 0.07114840006855108
+ },
+ {
+  "settings": {
+   "max_depth": 6,
+   "learning_rate": 0.03,
+   "n_estimators": 250,
+   "min_child_weight": 200
+  },
+  "val1": 0.07728459704844819,
+  "val2": 0.06586307947238451,
+  "mean": 0.07157383826041636
+ },
+ {
+  "settings": {
+   "max_depth": 4,
+   "learning_rate": 0.03,
+   "n_estimators": 500,
+   "min_child_weight": 200
+  },
+  "val1": 0.07865695337709275,
+  "val2": 0.06567886867713367,
+  "mean": 0.0721679110271132
+ },
+ {
+  "settings": {
+   "max_depth": 3,
+   "learning_rate": 0.05,
+   "n_estimators": 500,
+   "min_child_weight": 50
+  },
+  "val1": 0.07836318342009119,
+  "val2": 0.0670126356316062,
+  "mean": 0.07268790952584869
+ },
+ {
+  "settings": {
+   "max_depth": 4,
+   "learning_rate": 0.03,
+   "n_estimators": 250,
+   "min_child_weight": 200
+  },
+  "val1": 0.08034105087194444,
+  "val2": 0.0685053184311955,
+  "mean": 0.07442318465156997
+ },
+ {
+  "settings": {
+   "max_depth": 3,
+   "learning_rate": 0.05,
+   "n_estimators": 250,
+   "min_child_weight": 50
+  },
+  "val1": 0.07985425077236988,
+  "val2": 0.06951261389140242,
+  "mean": 0.07468343233188615
+ },
+ {
+  "settings": {
+   "max_depth": 2,
+   "learning_rate": 0.1,
+   "n_estimators": 300,
+   "min_child_weight": 50
+  },
+  "val1": 0.080561195174791,
+  "val2": 0.06989270698196211,
+  "mean": 0.07522695107837656
+ }
+]
