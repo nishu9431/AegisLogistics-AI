@@ -4,7 +4,8 @@ Run: uv run python -m logistics.ml.finalize
 Two models are registered:
   1. the tested model, with its test-period forecasts, for comparing forecasts with actuals;
   2. the live model, trained on everything, with a forecast for the next 30 days.
-Running it again replaces earlier demand models and their forecasts.
+Running it again replaces earlier demand models and their forecasts, and clears open
+recommendations (run logistics.plan.live next). Models behind a planner's decision are kept.
 """
 import json
 from datetime import timedelta
@@ -51,10 +52,14 @@ def main():
                "test": test["test"][kind], "test_baseline_average28": test["test"]["average28"],
                "test_daily": test["daily"][kind]}
     with connect() as conn, conn.cursor() as cur:
-        old = "(SELECT id FROM model_version WHERE task = 'demand')"
+        # Keep models that a planner's decision refers to; replace the rest.
+        cur.execute("DELETE FROM recommendation WHERE status = 'open'")
+        cur.execute("UPDATE model_version SET is_active = false WHERE task = 'demand'")
+        old = """(SELECT id FROM model_version m WHERE task = 'demand'
+                  AND NOT EXISTS (SELECT FROM recommendation r WHERE r.model_version_id = m.id))"""
         for table in ("forecast_daily", "forecast_total"):
             cur.execute(f"DELETE FROM {table} WHERE model_version_id IN {old}")
-        cur.execute("DELETE FROM model_version WHERE task = 'demand'")
+        cur.execute(f"DELETE FROM model_version WHERE id IN {old}")
         for period, live in (("test", False), ("final", True)):
             p = load_panel("ours", "impute", period, include_test=True)
             cut_day = PERIODS["ours"][period][0]

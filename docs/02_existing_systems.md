@@ -61,6 +61,8 @@ All policies run on the same simulated demand and weather, over several random s
 Negative results are reported too. C1 to C4 are simulation results on synthetic data
 and must not be presented as real-world performance.
 
+**Results:** C1, C2 and C4 are judged in `07_planning_report.md`; C3 in `06_model_report.md`.
+
 ## 6. Sources
 
 1. https://indianmasterminds.com/news/indian-army-dime-digital-decision-platform-logistics-175678/
