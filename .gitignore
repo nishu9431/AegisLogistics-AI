@@ -11,3 +11,4 @@ data/synthetic/
 .pytest_cache/
 models/*.joblib
 data/weather/cache/
+frontend/dist/

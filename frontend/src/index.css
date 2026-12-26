@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+/* The colours of the whole app. Use them as bg-page, text-muted, border-line and so on. */
+@theme {
+  --color-page: #f5f6f8;
+  --color-card: #ffffff;
+  --color-ink: #191919;
+  --color-muted: #5c5c5c;
+  --color-line: #dfe2e7;
+  --color-brand: #1757ac;
+  --color-brand-dark: #10407f;
+  --color-brand-soft: #e6effb;
+  --color-danger: #a32426;
+  --color-danger-soft: #fdeeee;
+}
+
+body {
+  @apply bg-page text-ink antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
