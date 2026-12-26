@@ -172,6 +172,6 @@ test("if no answer arrives, the page does not claim success or failure", async (
   server((path) => { if (path === DECISION) throw new TypeError("Failed to fetch"); return undefined; });
   const user = open("/alerts", "planner");
   await decide(user, "Reject");
-  expect(await screen.findByRole("alert")).toHaveTextContent("It is not certain that your decision was saved.");
+  expect(await screen.findByRole("alert")).toHaveTextContent("It is not certain that this was saved.");
   expect(within(await card(FUEL)).getByRole("button", { name: "Reject" })).toBeEnabled();
 });

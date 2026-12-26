@@ -12,3 +12,6 @@ export function Message({ title, children }: { title: string; children?: ReactNo
 
 export const buttonStyle =
   "rounded-md bg-brand px-4 py-2 font-medium text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60";
+
+export const lightButton =
+  "rounded-md border border-line bg-card px-3 py-1.5 text-sm font-medium hover:bg-page disabled:opacity-60";

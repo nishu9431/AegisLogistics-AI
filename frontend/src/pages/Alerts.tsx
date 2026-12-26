@@ -1,17 +1,15 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "react-router";
-import { ApiError, api, ask } from "../api/client";
+import { api, ask } from "../api/client";
 import { useAdvice, useMeta, type Advice, type Status } from "../api/queries";
 import { useSession } from "../auth/session";
+import { Decide, NoticeBox, type Notice } from "../components/Decide";
 import { Evidence } from "../components/Evidence";
 import { Empty, Loaded } from "../components/Loaded";
-import { buttonStyle } from "../components/Message";
+import { lightButton } from "../components/Message";
+import { Pick } from "../components/Pick";
 import { Severity } from "../components/Severity";
 import { formatMoment } from "../format";
-
-type Choice = "accepted" | "rejected";
-type Notice = { good: boolean; text: string };
 
 const STATUS: [string, string][] = [["open", "Open"], ["accepted", "Accepted"], ["rejected", "Rejected"]];
 const LEVELS: [string, string][] = [["critical", "Critical"], ["warning", "Warning"], ["info", "Information"]];
@@ -21,67 +19,25 @@ const KINDS: [string, string][] = [
 ];
 const kindName = (kind: string) => KINDS.find(([code]) => code === kind)?.[1] ?? kind;
 const PAGE = 20;
-const light = "rounded-md border border-line bg-card px-3 py-1.5 text-sm font-medium hover:bg-page disabled:opacity-60";
 
-function Pick({ label, value, options, all, onChange }: {
-  label: string; value: string; options: [string, string][]; all?: string; onChange: (value: string) => void;
-}) {
+const FINAL = "Your name and the time are saved, and it cannot be changed later. Nothing is sent automatically.";
+
+function DecideAlert({ advice, onDone }: { advice: Advice; onDone: (notice: Notice) => void }) {
   return (
-    <label className="block text-sm font-medium">
-      {label}
-      <select
-        className="mt-1 block w-full rounded-md border border-line bg-card px-2 py-2 font-normal"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        {all && <option value="">{all}</option>}
-        {options.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
-      </select>
-    </label>
-  );
-}
-
-/** Accept and reject, only drawn for planners. The server checks the role again. */
-function Decide({ advice, onDone }: { advice: Advice; onDone: (notice: Notice) => void }) {
-  const cache = useQueryClient();
-  const [choice, setChoice] = useState<Choice | null>(null); // chosen, waiting for confirmation
-  const save = useMutation({
-    mutationFn: (decision: Choice) =>
-      ask(api.POST("/api/recommendations/{advice_id}/decision", { params: { path: { advice_id: advice.id } }, body: { decision } })),
-    onSuccess: (saved) => onDone({ good: true, text: `${saved.status === "accepted" ? "Accepted" : "Rejected"}: ${saved.message}` }),
-    onError: (error) => {
-      const unsure = error instanceof ApiError && (error.status === 0 || error.status >= 500);
-      onDone({ good: false, text: error.message + (unsure ? " It is not certain that your decision was saved. Check the list before trying again." : "") });
-      setChoice(null);
-      if (error instanceof ApiError && error.status === 403) void cache.invalidateQueries({ queryKey: ["me"] }); // the role has changed
-    },
-    // Load the list and the dashboard numbers again, also after an error: someone else may have decided first.
-    onSettled: () => Promise.all([
-      cache.invalidateQueries({ queryKey: ["advice"] }),
-      cache.invalidateQueries({ queryKey: ["summary"] }),
-    ]),
-  });
-  const busy = save.isPending || save.isSuccess;
-
-  if (!choice)
-    return (
-      <div className="mt-3 flex gap-2">
-        <button type="button" className={light} onClick={() => setChoice("accepted")}>Accept</button>
-        <button type="button" className={light} onClick={() => setChoice("rejected")}>Reject</button>
-      </div>
-    );
-  return (
-    <div role="group" aria-label="Confirm your decision" className="mt-3 rounded-md border border-line p-3">
-      <p className="text-sm">
-        {choice === "accepted" ? "Accept" : "Reject"} this? Your name and the time are saved, and it cannot be changed later. Nothing is sent automatically.
-      </p>
-      <div className="mt-2 flex gap-2">
-        <button type="button" autoFocus className={`${buttonStyle} text-sm`} disabled={busy} onClick={() => save.mutate(choice)}>
-          {busy ? "Saving…" : choice === "accepted" ? "Yes, accept" : "Yes, reject"}
-        </button>
-        <button type="button" className={light} disabled={busy} onClick={() => setChoice(null)}>Cancel</button>
-      </div>
-    </div>
+    <Decide
+      choices={[
+        { value: "accepted", label: "Accept", question: `Accept this? ${FINAL}` },
+        { value: "rejected", label: "Reject", question: `Reject this? ${FINAL}` },
+      ]}
+      save={async (decision) => {
+        const saved = await ask(
+          api.POST("/api/recommendations/{advice_id}/decision", { params: { path: { advice_id: advice.id } }, body: { decision } }),
+        );
+        return `${saved.status === "accepted" ? "Accepted" : "Rejected"}: ${saved.message}`;
+      }}
+      refresh={["advice", "summary"]}
+      onDone={onDone}
+    />
   );
 }
 
@@ -104,7 +60,7 @@ function Card({ advice, siteName, onDone }: { advice: Advice; siteName: string |
           {advice.status === "accepted" ? "Accepted" : "Rejected"} by {advice.decided_by ?? "an unknown user"}, {formatMoment(advice.decided_at)}
         </p>
       )}
-      {user?.role === "planner" && advice.status === "open" && <Decide advice={advice} onDone={onDone} />}
+      {user?.role === "planner" && advice.status === "open" && <DecideAlert advice={advice} onDone={onDone} />}
     </li>
   );
 }
@@ -114,7 +70,6 @@ export function Alerts() {
   const [params, setParams] = useSearchParams(); // filters live in the address, so they can be linked and survive a reload
   const [notice, setNotice] = useState<Notice | null>(null);
   const [shown, setShown] = useState(PAGE);
-  const noticeBox = useRef<HTMLParagraphElement>(null);
   const meta = useMeta();
 
   const get = (name: string) => params.get(name) ?? "";
@@ -134,9 +89,6 @@ export function Alerts() {
     setParams(status === "open" ? {} : { status }, { replace: true });
     setShown(PAGE);
   }
-
-  // The card that was decided disappears, so move the keyboard position to the message about it.
-  useEffect(() => noticeBox.current?.focus(), [notice]);
 
   const sites = meta.data?.sites ?? [];
   const siteName = (code: string | null) => sites.find((s) => s.code === code)?.name ?? code;
@@ -160,16 +112,7 @@ export function Alerts() {
           options={(meta.data?.categories ?? []).map((c) => [c.code, c.name])} />
       </fieldset>
 
-      {notice && (
-        <p
-          ref={noticeBox}
-          tabIndex={-1}
-          role={notice.good ? "status" : "alert"}
-          className={`mt-4 rounded-md p-3 text-sm ${notice.good ? "bg-brand-soft" : "bg-danger-soft text-danger"}`}
-        >
-          {notice.text}
-        </p>
-      )}
+      <NoticeBox notice={notice} />
 
       <div className="mt-5">
         <Loaded query={advice} what="the alerts">
@@ -193,7 +136,7 @@ export function Alerts() {
                   {rows.slice(0, shown).map((a) => <Card key={a.id} advice={a} siteName={siteName(a.site)} onDone={setNotice} />)}
                 </ul>
                 {rows.length > shown && (
-                  <button type="button" className={`${light} mt-4 w-full`} onClick={() => setShown(shown + PAGE)}>
+                  <button type="button" className={`${lightButton} mt-4 w-full`} onClick={() => setShown(shown + PAGE)}>
                     Show more ({rows.length - shown} left)
                   </button>
                 )}

@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router";
 import { vi } from "vitest";
 import { App, newCache } from "./App";
 import { setToken, type Role } from "./api/client";
-import type { Advice, Stock } from "./api/queries";
+import type { Advice, Job, MapLayers, Plan, PlanDetail, Stock } from "./api/queries";
 import type { components } from "./api/schema";
 
 export const json = (body: unknown, status = 200) =>
@@ -29,19 +29,67 @@ export const advice = (change: Partial<Advice> = {}): Advice => ({
   created_at: "2026-01-01T06:00:00Z", decided_by: null, decided_at: null, ...change,
 });
 
+export const plan = (change: Partial<Plan> = {}): Plan => ({
+  id: 38, plan_day: "2026-01-01", strategy: "balanced", status: "proposed", cost: 9225.69, trips: 2, tonnes: 6, expected_lost_supply_days: 1.71,
+  unmet_supplies: 0, limits: ["Brackmoor: every light truck is in use"], decided_by: null, decided_at: null, ...change,
+});
+export const plans = () => [
+  plan({ id: 37, strategy: "lowest_cost", cost: 7362.68, expected_lost_supply_days: 2.34, unmet_supplies: 1 }),
+  plan(),
+  plan({ id: 39, strategy: "lowest_risk", cost: 10681.39, expected_lost_supply_days: 1.57 }),
+];
+const detail = (p: Plan): PlanDetail => ({
+  ...p,
+  trips_detail: [
+    { id: 1, vehicle: "Light truck", load_kg: 1500, capacity_kg: 2000, km: 84, route: ["R1", "F2", "R1"],
+      deliveries: [{ site: "F2", site_name: "Larkholm", category: "water", quantity: 1500, unit: "litre" }] },
+    { id: 2, vehicle: "Heavy truck", load_kg: 4500, capacity_kg: 5000, km: 130.5, route: ["R1", "F1", "F2", "R1"],
+      deliveries: [{ site: "F1", site_name: "Dunmarrow", category: "fuel", quantity: 2500, unit: "litre" }, { site: "F2", site_name: "Larkholm", category: "water", quantity: 2000, unit: "litre" }] },
+  ],
+  unmet: p.unmet_supplies ? [{ site: "F1", site_name: "Dunmarrow", category: "fuel", quantity: 120, unit: "litre" }] : [],
+});
+
+type Road = MapLayers["roads"]["features"][number];
+export const road = (from: string, to: string, line: [number, number][], change: Partial<Road["properties"]> = {}): Road => ({
+  type: "Feature", geometry: { type: "LineString", coordinates: line },
+  properties: { from, to, name: `${from}-${to}`, distance_km: 42, max_elevation_m: 2100, steepest_pct: 7.5, closed_at_last_report: false, last_report: "2025-12-31",
+    risk: [{ day: "2026-01-02", closure_chance: 0.0302, delay_hours_if_open: 1.2 }], highest_chance_3_days: 0.03, if_closed: "No site needs a longer route.", ...change },
+});
+const site = (code: string, name: string, at: [number, number], level: "critical" | "ok" | null) => ({
+  type: "Feature" as const, geometry: { type: "Point" as const, coordinates: at },
+  properties: { code, name, kind: level ? ("forward" as const) : ("regional" as const), elevation_m: 1500, level, forecast: null,
+    lowest_days_of_supply: level && 2.8, lowest_supply: level && "Fuel", shortage_chance_7_days: level && 0.91, shortage_supply: level && "Rations", supplies_at_risk: level && 5 },
+});
+const map = (chosen: Plan[]): MapLayers => ({
+  coordinates: "km", data: "Synthetic network. Weather: Open-Meteo.com, CC BY 4.0.",
+  sites: { type: "FeatureCollection", features: [site("R1", "Brackmoor", [65, 90], null), site("F1", "Dunmarrow", [100, 115], "critical"), site("F2", "Larkholm", [95, 90], "ok")] },
+  roads: { type: "FeatureCollection", features: [
+    road("R1", "F2", [[65, 90], [80, 93.6], [95, 90]], { name: "Brackmoor-Larkholm", highest_chance_3_days: 0.25 }),
+    road("R1", "F1", [[65, 90], [85, 105], [100, 115]], { name: "Brackmoor-Dunmarrow", closed_at_last_report: true, if_closed: "Dunmarrow is cut off from its depot." }),
+  ] },
+  trips: chosen.map((p) => ({ plan_id: p.id, plan_day: p.plan_day, strategy: p.strategy, status: p.status, type: "FeatureCollection", features: [
+    { type: "Feature", geometry: { type: "LineString", coordinates: [[65, 90], [80, 93.6], [95, 90], [80, 93.6], [65, 90]] },
+      properties: { trip: 1, vehicle: "Light truck", load_kg: 1500, capacity_kg: 2000, km: 84, stops: ["Larkholm"], highest_chance_next_day: 0.01 } }] })),
+});
+
+export const job = (change: Partial<Job> = {}): Job => ({
+  kind: "plan", status: "running", started_by: "planner@example.com", started_at: "2026-01-01T08:00:00Z", finished_at: null, message: "Working...", ...change,
+});
+
 const meta = {
   notice: "Synthetic test notice.", as_of: "2025-12-31", sources: [],
-  sites: [{ code: "F1", name: "Dunmarrow", kind: "forward", elevation_m: 900 }, { code: "F2", name: "Larkholm", kind: "forward", elevation_m: 1200 }],
+  sites: [{ code: "R1", name: "Brackmoor", kind: "regional", elevation_m: 1500 }, { code: "F1", name: "Dunmarrow", kind: "forward", elevation_m: 900 }, { code: "F2", name: "Larkholm", kind: "forward", elevation_m: 1200 }],
   categories: [{ code: "fuel", name: "Fuel", unit: "litre", kg_per_unit: 0.8 }, { code: "water", name: "Water", unit: "litre", kg_per_unit: 1 }],
 };
 
 type Special = (path: string, request: Request) => Response | Promise<Response> | undefined;
-type Data = { summary?: unknown; stock?: Stock[]; advice?: Advice[] };
+type Data = { summary?: unknown; stock?: Stock[]; advice?: Advice[]; plans?: Plan[] };
 
 /** Each person's token is "token-<role>" and their email is "<role>@example.com". `special` can replace any answer. */
 export function server(special: Special = () => undefined, data: Data = {}) {
   const calls: { path: string; method: string; token: string | null; body: string }[] = [];
   let alerts = data.advice ?? [advice()];
+  let proposals = data.plans ?? plans();
   vi.stubGlobal("fetch", async (request: Request) => {
     const url = new URL(request.url);
     const path = url.pathname;
@@ -64,6 +112,23 @@ export function server(special: Special = () => undefined, data: Data = {}) {
     if (path === "/api/summary") return json(data.summary ?? summary);
     if (path === "/api/inventory") return json(data.stock ?? [stock()]);
     if (path === "/api/recommendations") return json(alerts.filter((a) => a.status === (url.searchParams.get("status") ?? "open")));
+    if (path === "/api/jobs/latest") return json(null);
+    if (path === "/api/jobs/plan") return role === "planner" ? json(job(), 202) : json({ detail: "Only a planner can do this." }, 403);
+    if (path === "/api/plans") return json(proposals);
+    if (path === "/api/map") {
+      const id = url.searchParams.get("plan_id");
+      return json(map(proposals.filter((p) => id === null || String(p.id) === id)));
+    }
+    const one = path.match(/^\/api\/plans\/(\d+)(\/decision)?$/);
+    if (one) {
+      const found = proposals.find((p) => p.id === Number(one[1]));
+      if (!found) return json({ detail: "No such plan." }, 404);
+      if (!one[2]) return json(detail(found));
+      if (role !== "planner") return json({ detail: "Only a planner can do this." }, 403);
+      const saved: Plan = { ...found, status: JSON.parse(body).decision, decided_by: `${role}@example.com`, decided_at: "2026-01-01T08:00:00Z" };
+      proposals = proposals.map((p) => (p.id === saved.id ? saved : p));
+      return json(saved);
+    }
     const decision = path.match(/^\/api\/recommendations\/(\d+)\/decision$/);
     if (decision && request.method === "POST") {
       if (role !== "planner") return json({ detail: "Only a planner can do this." }, 403);

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ComponentType, ReactNode } from "react";
+import { Suspense, lazy, type ComponentType, type ReactNode } from "react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router";
 import { ApiError } from "./api/client";
 import { SessionProvider, useSession } from "./auth/session";
@@ -10,6 +10,10 @@ import { Alerts } from "./pages/Alerts";
 import { Dashboard } from "./pages/Dashboard";
 import { Login } from "./pages/Login";
 import { Planned } from "./pages/Planned";
+import { Plans } from "./pages/Plans";
+
+// The map library is large, so it is only downloaded when the map is opened.
+const MapPage = lazy(() => import("./pages/Map"));
 
 /** Everything except the login page needs a user. */
 function Private() {
@@ -35,13 +39,13 @@ function Allowed({ page, children }: { page: Page; children: ReactNode }) {
   return (
     <>
       <title>{`${page.title} | AegisLogistics-AI`}</title>
-      {children}
+      <Suspense fallback={<Message title="Loading…" />}>{children}</Suspense>
     </>
   );
 }
 
 /** The pages that exist so far. Every other page in the list shows "not built yet". */
-const BUILT: Record<string, ComponentType> = { "/": Dashboard, "/alerts": Alerts };
+const BUILT: Record<string, ComponentType> = { "/": Dashboard, "/alerts": Alerts, "/plans": Plans, "/map": MapPage };
 
 function Pages() {
   return (

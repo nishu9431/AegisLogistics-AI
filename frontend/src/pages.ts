@@ -12,8 +12,8 @@ export type Page = {
 export const PAGES: Page[] = [
   { path: "/", title: "Dashboard", about: "Main numbers: supplies at risk, closed roads and open alerts." },
   { path: "/alerts", title: "Alerts", about: "Warnings and advice, each with its evidence." },
-  { path: "/plans", title: "Delivery plans", about: "Compare the three plans and see every truck and load.", step: 4 },
-  { path: "/map", title: "Map", about: "Sites, roads and planned trips on the invented map.", step: 4 },
+  { path: "/plans", title: "Delivery plans", about: "Compare the three plans and see every truck and load." },
+  { path: "/map", title: "Map", about: "Sites, roads and planned trips on the invented map." },
   { path: "/inventory", title: "Inventory", about: "Stock, days of supply and reorder amounts.", step: 5 },
   { path: "/forecasts", title: "Forecasting", about: "Expected demand for the next 30 days, with its range.", step: 5 },
   { path: "/weather", title: "Weather", about: "Weather forecast and the chance that a road closes.", step: 6 },

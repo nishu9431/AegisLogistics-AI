@@ -52,7 +52,8 @@ function Numbers() {
             <p className="mt-1 text-sm">
               {s.plan_day === null ? "No plan has been calculated yet."
                 : s.plan_approved ? `A plan for ${formatDay(s.plan_day)} is approved.`
-                : `No plan for ${formatDay(s.plan_day)} is approved yet. A planner must choose one.`}
+                : `No plan for ${formatDay(s.plan_day)} is approved yet. A planner must choose one.`}{" "}
+              <Link to="/plans" className="font-medium text-brand underline">See plans</Link>
             </p>
           </section>
         </>
