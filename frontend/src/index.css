@@ -12,6 +12,9 @@
   --color-brand-soft: #e6effb;
   --color-danger: #a32426;
   --color-danger-soft: #fdeeee;
+  /* Status colours: always shown with an icon and a word, never alone. */
+  --color-critical: #dc3c3d;
+  --color-warning: #fbb315;
 }
 
 body {

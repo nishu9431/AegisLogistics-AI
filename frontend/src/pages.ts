@@ -5,13 +5,13 @@ export type Page = {
   path: string;
   title: string;
   about: string;
-  step: number; // the Phase 10 step that builds it
+  step?: number; // the Phase 10 step that builds it; left out once the page exists
   roles?: Role[]; // empty = everyone who is logged in
 };
 
 export const PAGES: Page[] = [
-  { path: "/", title: "Dashboard", about: "Main numbers: supplies at risk, closed roads and open alerts.", step: 3 },
-  { path: "/alerts", title: "Alerts", about: "Warnings and advice, each with its evidence.", step: 3 },
+  { path: "/", title: "Dashboard", about: "Main numbers: supplies at risk, closed roads and open alerts." },
+  { path: "/alerts", title: "Alerts", about: "Warnings and advice, each with its evidence." },
   { path: "/plans", title: "Delivery plans", about: "Compare the three plans and see every truck and load.", step: 4 },
   { path: "/map", title: "Map", about: "Sites, roads and planned trips on the invented map.", step: 4 },
   { path: "/inventory", title: "Inventory", about: "Stock, days of supply and reorder amounts.", step: 5 },

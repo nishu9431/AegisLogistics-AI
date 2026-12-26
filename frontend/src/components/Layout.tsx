@@ -1,17 +1,16 @@
 /** The frame around every page: menu, account, and the notice about synthetic data. */
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { NavLink, Outlet } from "react-router";
-import { api, ask, type Account } from "../api/client";
+import type { Account } from "../api/client";
+import { useMeta } from "../api/queries";
 import { useSession } from "../auth/session";
+import { formatDay } from "../format";
 import { PAGES, mayOpen } from "../pages";
-
-const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
 
 export function Layout({ user }: { user: Account }) {
   const { logout } = useSession();
   const [open, setOpen] = useState(false); // the menu on small screens
-  const meta = useQuery({ queryKey: ["meta"], queryFn: () => ask(api.GET("/api/meta")), staleTime: 5 * 60_000 });
+  const meta = useMeta();
 
   return (
     <div className="min-h-screen md:grid md:grid-cols-[15rem_1fr]">
@@ -56,7 +55,7 @@ export function Layout({ user }: { user: Account }) {
       <div className="min-w-0">
         <p className="border-b border-line bg-brand-soft px-4 py-2 text-sm md:px-8">
           {meta.data?.notice ?? "Fictional network with synthetic data. Not Indian Army data."}
-          {meta.data?.as_of && <> Data up to {day.format(new Date(meta.data.as_of))}.</>}
+          {meta.data?.as_of && <> Data up to {formatDay(meta.data.as_of)}.</>}
           {meta.error && <span className="text-danger"> {meta.error.message}</span>}
         </p>
         <main className="p-4 md:p-8">

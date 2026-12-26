@@ -1,11 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router";
 import { ApiError } from "./api/client";
 import { SessionProvider, useSession } from "./auth/session";
 import { Layout } from "./components/Layout";
 import { Message, buttonStyle } from "./components/Message";
 import { PAGES, mayOpen, type Page } from "./pages";
+import { Alerts } from "./pages/Alerts";
+import { Dashboard } from "./pages/Dashboard";
 import { Login } from "./pages/Login";
 import { Planned } from "./pages/Planned";
 
@@ -38,14 +40,24 @@ function Allowed({ page, children }: { page: Page; children: ReactNode }) {
   );
 }
 
+/** The pages that exist so far. Every other page in the list shows "not built yet". */
+const BUILT: Record<string, ComponentType> = { "/": Dashboard, "/alerts": Alerts };
+
 function Pages() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route element={<Private />}>
-        {PAGES.map((page) => (
-          <Route key={page.path} path={page.path} element={<Allowed page={page}><Planned page={page} /></Allowed>} />
-        ))}
+        {PAGES.map((page) => {
+          const Built = BUILT[page.path];
+          return (
+            <Route
+              key={page.path}
+              path={page.path}
+              element={<Allowed page={page}>{Built ? <Built /> : <Planned page={page} />}</Allowed>}
+            />
+          );
+        })}
         <Route
           path="*"
           element={<Message title="Page not found"><Link to="/" className="text-brand underline">Go to the dashboard</Link></Message>}
